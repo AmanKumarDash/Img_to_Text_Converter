@@ -6,10 +6,6 @@
     "scheme": "imagetoexcel",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#F5F7FB"
-    },
     "ios": {
       "supportsTablet": true
     },
@@ -36,7 +32,17 @@
             ]
           }
         }
-      ]
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F5F7FB",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-image",
+      "expo-sharing"
     ],
     "extra": {
       "eas": {

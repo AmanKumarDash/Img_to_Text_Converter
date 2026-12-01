@@ -11,13 +11,17 @@ import { DocumentRecord } from '../model/types';
 
 interface CollectionListProps {
   records: DocumentRecord[];
+  onViewRecord?: (record: DocumentRecord) => void;
   onEditRecord: (record: DocumentRecord) => void;
+  onGenerateVisitorPass?: (record: DocumentRecord) => void;
   onDeleteRecord: (id: string) => void;
 }
 
 export default function CollectionList({
   records,
+  onViewRecord,
   onEditRecord,
+  onGenerateVisitorPass,
   onDeleteRecord,
 }: CollectionListProps) {
   if (records.length === 0) {
@@ -109,12 +113,30 @@ export default function CollectionList({
 
           {/* Actions */}
           <View style={styles.cardActions}>
+            {onViewRecord && (
+              <Pressable
+                style={styles.actionBtnView}
+                onPress={() => onViewRecord(item)}
+              >
+                <Text style={styles.actionBtnViewText}>👁️ View</Text>
+              </Pressable>
+            )}
+
             <Pressable
               style={styles.actionBtnEdit}
               onPress={() => onEditRecord(item)}
             >
               <Text style={styles.actionBtnEditText}>✏️ Edit</Text>
             </Pressable>
+
+            {onGenerateVisitorPass && (
+              <Pressable
+                style={styles.actionBtnPass}
+                onPress={() => onGenerateVisitorPass(item)}
+              >
+                <Text style={styles.actionBtnPassText}>🎫 Visitor Pass</Text>
+              </Pressable>
+            )}
 
             <Pressable
               style={styles.actionBtnDelete}
@@ -246,14 +268,28 @@ const styles = StyleSheet.create({
   },
   cardActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
-    gap: 8,
+    gap: 6,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
     paddingTop: 10,
   },
+  actionBtnView: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+  },
+  actionBtnViewText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#475569',
+  },
   actionBtnEdit: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
     backgroundColor: '#F8FAFC',
@@ -265,8 +301,21 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#2563EB',
   },
+  actionBtnPass: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+  },
+  actionBtnPassText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1D4ED8',
+  },
   actionBtnDelete: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
     backgroundColor: '#FEF2F2',
