@@ -13,6 +13,7 @@ import {
 
 import { DocumentRecord } from '../model/types';
 import CollectionList from './CollectionList';
+import { VisitorPassModal } from '../../visitor-pass';
 
 interface CollectionScreenProps {
   records: DocumentRecord[];
@@ -37,6 +38,8 @@ export default function CollectionScreen({
   onBack,
 }: CollectionScreenProps) {
   const [editingRecord, setEditingRecord] = useState<DocumentRecord | null>(null);
+  const [viewingRecord, setViewingRecord] = useState<DocumentRecord | null>(null);
+  const [visitorPassRecord, setVisitorPassRecord] = useState<DocumentRecord | null>(null);
 
   // Edit form states
   const [editFullName, setEditFullName] = useState('');
@@ -177,7 +180,9 @@ export default function CollectionScreen({
       <View style={styles.listContainer}>
         <CollectionList
           records={records}
+          onViewRecord={(record) => setViewingRecord(record)}
           onEditRecord={handleOpenEdit}
+          onGenerateVisitorPass={(record) => setVisitorPassRecord(record)}
           onDeleteRecord={handleConfirmDelete}
         />
       </View>
@@ -305,6 +310,163 @@ export default function CollectionScreen({
           </SafeAreaView>
         </Modal>
       )}
+
+      {/* View Document Details Modal */}
+      {viewingRecord && (
+        <Modal
+          visible={!!viewingRecord}
+          animationType="slide"
+          presentationStyle="pageSheet"
+          onRequestClose={() => setViewingRecord(null)}
+        >
+          <SafeAreaView style={styles.viewModalContainer}>
+            <View style={styles.viewModalHeader}>
+              <View style={styles.viewModalTitleRow}>
+                <Text style={styles.viewModalTitle}>
+                  Document Details #{viewingRecord.index}
+                </Text>
+                <View style={styles.viewDocBadge}>
+                  <Text style={styles.viewDocBadgeText}>
+                    {viewingRecord.documentTypeLabel}
+                  </Text>
+                </View>
+              </View>
+              <Pressable onPress={() => setViewingRecord(null)}>
+                <Text style={styles.viewModalCloseText}>✕</Text>
+              </Pressable>
+            </View>
+
+            <ScrollView
+              style={styles.viewModalScroll}
+              contentContainerStyle={styles.viewModalScrollContent}
+              showsVerticalScrollIndicator={false}
+            >
+              {/* Document Summary Card */}
+              <View style={styles.detailCard}>
+                <Text style={styles.detailCardTitle}>Verified Identity Details</Text>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Full Name</Text>
+                  <Text style={styles.detailRowValueBold}>
+                    {viewingRecord.fullName || '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Document Type</Text>
+                  <Text style={styles.detailRowValue}>
+                    {viewingRecord.documentTypeLabel}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Document Number</Text>
+                  <Text style={[styles.detailRowValueBold, styles.monoValue]}>
+                    {viewingRecord.documentNumber || '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Nationality</Text>
+                  <Text style={styles.detailRowValue}>
+                    {viewingRecord.nationality || '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Date of Birth</Text>
+                  <Text style={styles.detailRowValue}>
+                    {viewingRecord.dateOfBirth || '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Gender</Text>
+                  <Text style={styles.detailRowValue}>
+                    {viewingRecord.gender || '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Issue Date</Text>
+                  <Text style={styles.detailRowValue}>
+                    {viewingRecord.issueDate || '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Expiry Date</Text>
+                  <Text style={styles.detailRowValue}>
+                    {viewingRecord.expiryDate || '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Address</Text>
+                  <Text style={styles.detailRowValue}>
+                    {viewingRecord.address || '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Scanned Images</Text>
+                  <Text style={styles.detailRowValue}>
+                    {viewingRecord.backImageUri ? 'Front & Back Sides' : 'Front Side Only'}
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailRowLabel}>Scanned At</Text>
+                  <Text style={styles.detailRowValue}>
+                    {viewingRecord.scannedAt || '—'}
+                  </Text>
+                </View>
+              </View>
+            </ScrollView>
+
+            {/* Action Buttons: View Details / Edit Details / Generate Visitor Pass */}
+            <View style={styles.viewModalFooter}>
+              <Pressable
+                style={styles.passActionBtn}
+                onPress={() => {
+                  const rec = viewingRecord;
+                  setViewingRecord(null);
+                  setVisitorPassRecord(rec);
+                }}
+              >
+                <Text style={styles.passActionBtnText}>
+                  🎫 Generate Visitor Pass
+                </Text>
+              </Pressable>
+
+              <Pressable
+                style={styles.editActionBtn}
+                onPress={() => {
+                  const rec = viewingRecord;
+                  setViewingRecord(null);
+                  handleOpenEdit(rec);
+                }}
+              >
+                <Text style={styles.editActionBtnText}>✏️ Edit Details</Text>
+              </Pressable>
+
+              <Pressable
+                style={styles.closeActionBtn}
+                onPress={() => setViewingRecord(null)}
+              >
+                <Text style={styles.closeActionBtnText}>Close</Text>
+              </Pressable>
+            </View>
+          </SafeAreaView>
+        </Modal>
+      )}
+
+      {/* Visitor Pass Modal */}
+      <VisitorPassModal
+        visible={!!visitorPassRecord}
+        documentRecord={visitorPassRecord}
+        onClose={() => setVisitorPassRecord(null)}
+      />
     </SafeAreaView>
   );
 }
@@ -488,6 +650,9 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
     fontWeight: '600',
   },
+  monoValue: {
+    fontFamily: 'monospace',
+  },
   row: {
     flexDirection: 'row',
     gap: 12,
@@ -522,6 +687,143 @@ const styles = StyleSheet.create({
   cancelEditBtnText: {
     color: '#64748B',
     fontSize: 14,
+    fontWeight: '600',
+  },
+  // View Details Modal Styles
+  viewModalContainer: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
+  },
+  viewModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2E8F0',
+  },
+  viewModalTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  viewModalTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  viewDocBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 6,
+  },
+  viewDocBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#475569',
+  },
+  viewModalCloseText: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#64748B',
+    paddingHorizontal: 6,
+  },
+  viewModalScroll: {
+    flex: 1,
+  },
+  viewModalScrollContent: {
+    padding: 16,
+  },
+  detailCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 12,
+  },
+  detailCardTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
+    marginBottom: 4,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+  },
+  detailRowLabel: {
+    fontSize: 13,
+    color: '#64748B',
+    fontWeight: '500',
+    width: '38%',
+  },
+  detailRowValue: {
+    fontSize: 13,
+    color: '#1E293B',
+    fontWeight: '600',
+    width: '60%',
+    textAlign: 'right',
+  },
+  detailRowValueBold: {
+    fontSize: 14,
+    color: '#0F172A',
+    fontWeight: '700',
+    width: '60%',
+    textAlign: 'right',
+  },
+  viewModalFooter: {
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#E2E8F0',
+    gap: 8,
+  },
+  passActionBtn: {
+    backgroundColor: '#1E40AF',
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    shadowColor: '#1E40AF',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  passActionBtnText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  editActionBtn: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  editActionBtnText: {
+    color: '#2563EB',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  closeActionBtn: {
+    backgroundColor: '#F1F5F9',
+    paddingVertical: 10,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  closeActionBtnText: {
+    color: '#64748B',
+    fontSize: 13,
     fontWeight: '600',
   },
 });
