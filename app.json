@@ -7,7 +7,10 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow Image to Excel to access your camera to scan identity documents automatically."
+      }
     },
     "android": {
       "package": "com.anonymous.imagetoexcel",
