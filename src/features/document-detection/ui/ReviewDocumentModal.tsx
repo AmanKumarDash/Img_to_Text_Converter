@@ -29,6 +29,7 @@ interface ReviewDocumentModalProps {
   nextIndex: number;
   initialFields?: ExtractedDocumentFields | null;
   onSaveToCollection: (record: NewDocumentRecordInput) => void;
+  onScanBackSide?: (currentFields: ExtractedDocumentFields) => void;
   onDiscard: () => void;
 }
 
@@ -50,6 +51,7 @@ export default function ReviewDocumentModal({
   nextIndex,
   initialFields,
   onSaveToCollection,
+  onScanBackSide,
   onDiscard,
 }: ReviewDocumentModalProps) {
   const effectiveFront = frontImageUri || imageUri || null;
@@ -140,6 +142,9 @@ export default function ReviewDocumentModal({
   const currentPreviewUri =
     activeImageSide === 'back' && effectiveBack ? effectiveBack : effectiveFront;
 
+  const showBackScanButton =
+    Boolean(onScanBackSide) && selectedType !== 'INDIAN_PASSPORT';
+
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onDiscard}>
       <View style={styles.container}>
@@ -147,20 +152,33 @@ export default function ReviewDocumentModal({
         <View style={styles.header}>
           <View style={styles.headerRow}>
             <Text style={styles.title}>Review Scanned Document</Text>
-            <View
-              style={[
-                styles.sidesBadge,
-                isDualSided ? styles.sidesBadgeDual : styles.sidesBadgeSingle,
-              ]}
-            >
-              <Text
+            <View style={styles.headerActions}>
+              <View
                 style={[
-                  styles.sidesBadgeText,
-                  isDualSided ? styles.sidesBadgeTextDual : styles.sidesBadgeTextSingle,
+                  styles.sidesBadge,
+                  isDualSided ? styles.sidesBadgeDual : styles.sidesBadgeSingle,
                 ]}
               >
-                {isDualSided ? 'Front & Back ✓' : 'Front Only'}
-              </Text>
+                <Text
+                  style={[
+                    styles.sidesBadgeText,
+                    isDualSided ? styles.sidesBadgeTextDual : styles.sidesBadgeTextSingle,
+                  ]}
+                >
+                  {isDualSided ? 'Front & Back ✓' : 'Front Only'}
+                </Text>
+              </View>
+
+              {showBackScanButton && onScanBackSide ? (
+                <Pressable
+                  style={styles.scanBackMiniBtn}
+                  onPress={() => onScanBackSide(fields)}
+                >
+                  <Text style={styles.scanBackMiniBtnText}>
+                    {isDualSided ? '↻ Re-scan Back' : '+ Scan Back Side'}
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
           </View>
           <Text style={styles.subtitle}>
@@ -417,6 +435,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  scanBackMiniBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#93C5FD',
+  },
+  scanBackMiniBtnText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#1D4ED8',
   },
   title: {
     fontSize: 19,
